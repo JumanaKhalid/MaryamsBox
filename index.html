@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>صندوق مريم | Maryam's Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:ital,wght@0,300;0,400;0,500;0,700;0,900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241811;
+  --wood:#3B2A1C;
+  --wood-deep:#1E140D;
+  --parchment:#F4E9D4;
+  --parchment-soft:#FBF3E4;
+  --gold:#C89B3C;
+  --gold-light:#E9CC84;
+  --gold-dim:#9C7A2E;
+  --clay:#AC5C33;
+  --forest:#2C4A34;
+  --forest-deep:#1C3324;
+  --night:#182734;
+  --night-deep:#0E1922;
+  --danger:#9C4232;
+  --ok:#3E6E4C;
+  --shadow: 0 20px 60px rgba(0,0,0,.45);
+  --radius: 18px;
+  --serif-ar: 'Amiri', 'Times New Roman', serif;
+  --sans-ar: 'Tajawal', sans-serif;
+  --serif-en: 'Cormorant Garamond', serif;
+  --sans-en: 'Jost', sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  background:var(--wood-deep);
+  color:var(--parchment);
+  font-family:var(--sans-ar);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body.lang-en{font-family:var(--sans-en);}
+body.lang-en .ar-only{display:none !important;}
+body.lang-ar .en-only{display:none !important;}
+.serif{font-family:var(--serif-ar);}
+body.lang-en .serif{font-family:var(--serif-en);}
+
+#app{position:relative; width:100%; min-height:100vh; overflow:hidden;}
+.screen{position:absolute; inset:0; width:100%; min-height:100vh; opacity:0; pointer-events:none; transition:opacity .7s ease;}
+.screen.active{position:relative; opacity:1; pointer-events:auto;}
+
+/* ---------- generic scene hero ---------- */
+.hero{
+  position:relative; width:100%; min-height:100vh;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  background-size:cover; background-position:center;
+  animation:kenburns 18s ease-in-out infinite alternate;
+}
+@keyframes kenburns{ from{background-size:106%;} to{background-size:118%;} }
+.hero::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(14,10,6,.05) 0%, rgba(14,10,6,.15) 45%, rgba(14,10,6,.92) 100%);
+  pointer-events:none;
+}
+.hero-inner{position:relative; z-index:2; padding:min(6vw,48px); padding-bottom:min(7vw,56px);}
+
+/* topbar */
+.topbar{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px min(5vw,36px);
+  background:linear-gradient(180deg, rgba(14,10,6,.75), transparent);
+}
+.topbar .brand{display:flex; align-items:center; gap:10px; font-family:var(--serif-ar); font-size:20px; color:var(--gold-light); letter-spacing:.5px;}
+body.lang-en .topbar .brand{font-family:var(--serif-en); font-style:italic;}
+.icon-btn{
+  width:46px; height:46px; border-radius:50%; border:1.5px solid rgba(233,204,132,.55);
+  background:rgba(20,14,9,.55); color:var(--gold-light); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:.25s; backdrop-filter:blur(4px);
+}
+.icon-btn:hover{background:rgba(200,155,60,.35); transform:translateY(-2px);}
+.icon-btn svg{width:20px; height:20px;}
+.topbar-actions{display:flex; gap:10px;}
+
+/* HUD */
+.hud{
+  position:fixed; top:16px; z-index:50; display:flex; gap:10px;
+  inset-inline-start:min(5vw,36px);
+}
+body.lang-ar .hud{ inset-inline-start:auto; left:min(5vw,36px); }
+.hud-chip{
+  display:flex; align-items:center; gap:6px; background:rgba(20,14,9,.6);
+  border:1px solid rgba(233,204,132,.4); border-radius:30px; padding:8px 14px;
+  font-size:13px; color:var(--gold-light); backdrop-filter:blur(4px); font-family:var(--sans-ar); letter-spacing:.3px;
+}
+body.lang-en .hud-chip{font-family:var(--sans-en);}
+
+/* story drawer */
+.drawer{
+  position:fixed; top:0; left:0; right:0; z-index:60;
+  transform:translateY(-105%); transition:transform .55s cubic-bezier(.2,.8,.2,1);
+  padding:90px min(6vw,60px) 40px;
+  background:linear-gradient(180deg, rgba(30,20,13,.72) 0%, rgba(30,20,13,.35) 80%, transparent 100%);
+  backdrop-filter:blur(10px);
+  max-height:80vh; overflow:auto;
+}
+.drawer.open{transform:translateY(0);}
+.drawer p{
+  font-family:var(--serif-ar); font-size:clamp(19px,2.4vw,28px); line-height:1.9; color:var(--parchment-soft);
+  max-width:900px; text-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+body.lang-en .drawer p{font-family:var(--serif-en); font-style:italic;}
+
+/* text blocks */
+.eyebrow{
+  font-size:13px; letter-spacing:3px; color:var(--gold-light); text-transform:uppercase;
+  font-family:var(--sans-ar); margin-bottom:10px; opacity:.9;
+}
+body.lang-en .eyebrow{font-family:var(--sans-en);}
+.scene-title{
+  font-family:var(--serif-ar); font-size:clamp(28px,4.4vw,52px); color:var(--parchment-soft);
+  text-shadow:0 4px 20px rgba(0,0,0,.6); margin-bottom:12px; max-width:900px;
+}
+body.lang-en .scene-title{font-family:var(--serif-en); font-weight:600;}
+.scene-caption{
+  font-size:clamp(15px,1.6vw,18px); color:rgba(244,233,212,.88); max-width:640px; line-height:1.75; margin-bottom:26px;
+}
+
+.btn-row{display:flex; gap:14px; flex-wrap:wrap; align-items:center;}
+.btn{
+  appearance:none; border:none; cursor:pointer; border-radius:30px; padding:15px 32px;
+  font-family:var(--sans-ar); font-size:15px; font-weight:700; letter-spacing:.3px;
+  display:inline-flex; align-items:center; gap:8px; transition:.25s; white-space:nowrap;
+}
+body.lang-en .btn{font-family:var(--sans-en); text-transform:uppercase; font-size:13px; letter-spacing:1px;}
+.btn-primary{background:linear-gradient(135deg,var(--gold-light),var(--gold-dim)); color:#241708; box-shadow:0 10px 26px rgba(200,155,60,.35);}
+.btn-primary:hover{transform:translateY(-3px); box-shadow:0 14px 32px rgba(200,155,60,.5);}
+.btn-ghost{background:rgba(244,233,212,.08); color:var(--parchment-soft); border:1.5px solid rgba(244,233,212,.35);}
+.btn-ghost:hover{background:rgba(244,233,212,.18);}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none !important;}
+
+/* ---------- START SCREEN ---------- */
+#screen-start .hero{animation:kenburns 22s ease-in-out infinite alternate;}
+.start-center{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; z-index:3; padding:20px;
+}
+.start-title{
+  font-family:var(--serif-ar); font-size:clamp(48px,9vw,110px); color:var(--gold-light);
+  text-shadow:0 0 40px rgba(233,204,132,.35), 0 10px 40px rgba(0,0,0,.7);
+  letter-spacing:2px; margin-bottom:8px;
+}
+.start-sub{
+  font-family:var(--sans-ar); font-size:14px; letter-spacing:6px; color:rgba(244,233,212,.75); text-transform:uppercase; margin-bottom:46px;
+}
+.lang-picker{display:flex; gap:16px; margin-bottom:30px;}
+.lang-pill{
+  border:1.5px solid rgba(233,204,132,.5); background:rgba(20,14,9,.5); color:var(--parchment-soft);
+  padding:12px 30px; border-radius:30px; cursor:pointer; font-size:15px; transition:.25s; backdrop-filter:blur(4px);
+}
+.lang-pill.active,.lang-pill:hover{background:var(--gold); color:#241708; border-color:var(--gold);}
+.start-enter{opacity:0; transform:translateY(14px); transition:.5s; pointer-events:none;}
+.start-enter.show{opacity:1; transform:none; pointer-events:auto;}
+.jar-deco{position:absolute; bottom:30px; opacity:.5; width:60px; animation:float 6s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+
+/* ---------- PROGRESS DOTS ---------- */
+.progress-track{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:50; display:flex; gap:6px;}
+.progress-dot{width:7px; height:7px; border-radius:50%; background:rgba(244,233,212,.25); transition:.3s;}
+.progress-dot.done{background:var(--gold);}
+.progress-dot.now{background:var(--gold-light); width:20px; border-radius:5px;}
+
+/* ---------- ACTIVITY PANEL ---------- */
+.activity-card{
+  background:rgba(20,14,9,.6); border:1px solid rgba(233,204,132,.35); backdrop-filter:blur(10px);
+  border-radius:var(--radius); padding:26px 28px; max-width:520px; box-shadow:var(--shadow);
+}
+.activity-card h3{font-family:var(--serif-ar); font-size:22px; color:var(--gold-light); margin-bottom:10px;}
+body.lang-en .activity-card h3{font-family:var(--serif-en);}
+.activity-card p{font-size:14px; line-height:1.7; color:rgba(244,233,212,.85); margin-bottom:16px;}
+.sprig-row,.pattern-row,.step-row{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;}
+.sprig{
+  width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #6f9457, #2f4a2f);
+  display:flex; align-items:center; justify-content:center; cursor:pointer; border:2px solid rgba(233,204,132,.3);
+  transition:.2s; font-size:18px;
+}
+.sprig.used{opacity:.25; cursor:default; transform:scale(.85);}
+.sprig:not(.used):hover{transform:scale(1.12);}
+.counter-badge{font-family:var(--serif-ar); font-size:26px; color:var(--gold-light); min-width:70px; text-align:center;}
+.pattern-swatch{
+  width:60px; height:60px; border-radius:10px; border:2px solid rgba(233,204,132,.3); cursor:pointer; position:relative; overflow:hidden;
+}
+.pattern-swatch.selected{border-color:var(--gold-light); box-shadow:0 0 0 3px rgba(233,204,132,.35);}
+.step-chip{
+  padding:8px 16px; border-radius:20px; background:rgba(244,233,212,.08); border:1px solid rgba(244,233,212,.25);
+  font-size:13px; cursor:pointer; transition:.2s;
+}
+.step-chip.done{background:var(--forest); border-color:var(--forest); color:#fff;}
+
+/* ---------- LOCK SCENE ---------- */
+.lock-wrap{display:flex; flex-direction:column; align-items:center; gap:26px; position:relative; z-index:3;
+  min-height:100vh; justify-content:center; padding:100px 16px 60px;}
+.lock-panel{
+  background:rgba(14,10,6,.55); border:1px solid rgba(233,204,132,.4); backdrop-filter:blur(10px);
+  border-radius:24px; padding:40px clamp(20px,5vw,60px); text-align:center; box-shadow:var(--shadow); max-width:640px;
+}
+.lock-panel h2{font-family:var(--serif-ar); font-size:clamp(24px,3.4vw,34px); color:var(--gold-light); margin-bottom:10px;}
+body.lang-en .lock-panel h2{font-family:var(--serif-en);}
+.lock-panel p{font-size:14px; color:rgba(244,233,212,.85); line-height:1.7; margin-bottom:26px;}
+.dial-row{display:flex; gap:12px; justify-content:center; margin-bottom:22px; direction:ltr;}
+.dial{
+  width:64px; display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.dial button{
+  width:100%; background:rgba(233,204,132,.12); border:1px solid rgba(233,204,132,.35); color:var(--gold-light);
+  border-radius:8px; padding:6px 0; cursor:pointer; font-size:16px;
+}
+.dial button:hover{background:rgba(233,204,132,.3);}
+.dial .digit{
+  width:100%; text-align:center; font-family:var(--serif-en); font-size:34px; font-weight:700; color:var(--parchment-soft);
+  background:var(--wood-deep); border:2px solid var(--gold-dim); border-radius:10px; padding:8px 0;
+}
+.dial.shake .digit{animation:shake .4s;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.hint-list{margin-top:14px; text-align:start; font-size:13px; color:rgba(233,204,132,.9); line-height:1.8; min-height:10px;}
+.feedback{min-height:22px; font-size:14px; margin-top:6px;}
+.feedback.err{color:#e29283;}
+.feedback.ok{color:#8fd3a3;}
+
+/* ---------- FAMILY / FLASH ---------- */
+.flash{position:fixed; inset:0; background:#fff; z-index:200; opacity:0; pointer-events:none;}
+.flash.on{animation:flashpop .5s ease;}
+@keyframes flashpop{0%{opacity:0;}15%{opacity:1;}100%{opacity:0;}}
+
+/* ---------- LANGUAGES SCENE ---------- */
+.plain-bg{
+  min-height:100vh; background:
+    radial-gradient(circle at 20% 20%, rgba(233,204,132,.08), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(44,74,52,.25), transparent 45%),
+    var(--wood-deep);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:110px 20px 80px;
+  position:relative; overflow:hidden;
+}
+.plain-bg::before{
+  content:""; position:absolute; inset:0; opacity:.06; pointer-events:none;
+  background-image:repeating-linear-gradient(45deg, var(--gold) 0 2px, transparent 2px 40px);
+}
+.morph-name{
+  font-family:var(--serif-ar); font-size:clamp(60px,11vw,140px); color:var(--gold-light); min-height:1.3em;
+  text-shadow:0 0 50px rgba(233,204,132,.3); transition:.4s; margin-bottom:6px;
+}
+.morph-lang-label{font-size:14px; letter-spacing:4px; text-transform:uppercase; color:rgba(244,233,212,.6); margin-bottom:40px;}
+.pens{display:flex; gap:22px; flex-wrap:wrap; justify-content:center; max-width:760px;}
+.pen{
+  cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 10px 10px;
+  border-radius:14px; transition:.25s; border:1px solid transparent;
+}
+.pen:hover, .pen.active{background:rgba(233,204,132,.1); border-color:rgba(233,204,132,.35); transform:translateY(-4px);}
+.pen svg{width:34px; height:34px;}
+.pen span{font-size:12px; color:rgba(244,233,212,.8);}
+
+/* ---------- COMPARE SCENE ---------- */
+.compare-row{display:flex; gap:60px; flex-wrap:wrap; justify-content:center; margin:30px 0 16px;}
+.compare-col{display:flex; flex-direction:column; align-items:center; gap:10px;}
+.compare-word{font-family:var(--serif-ar); font-size:70px; color:var(--parchment-soft);}
+.compare-col.en .compare-word{font-family:var(--serif-en); direction:ltr;}
+.compare-arrow{font-size:22px; color:var(--gold);}
+.compare-note{font-size:13px; color:rgba(244,233,212,.7); max-width:200px;}
+
+/* ---------- CHALLENGE ---------- */
+.reveal-card{
+  margin-top:26px; max-width:560px; background:rgba(44,74,52,.35); border:1px solid rgba(233,204,132,.35);
+  border-radius:18px; padding:24px 26px; text-align:start; opacity:0; transform:translateY(10px); transition:.5s;
+}
+.reveal-card.show{opacity:1; transform:none;}
+.reveal-card h4{font-family:var(--serif-ar); color:var(--gold-light); margin-bottom:8px; font-size:20px;}
+.reveal-card p{font-size:14px; line-height:1.8; color:rgba(244,233,212,.9);}
+
+/* ---------- PRINTABLES ---------- */
+.print-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:22px; max-width:1000px; margin:24px auto 0;}
+.print-card{
+  background:var(--parchment-soft); color:var(--ink); border-radius:14px; padding:20px; text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+.print-card h4{font-family:var(--serif-ar); margin-bottom:10px; font-size:17px;}
+.print-card svg{width:100%; height:auto; max-height:170px;}
+.dotted-name{font-family:var(--serif-en); font-size:46px; direction:ltr;}
+
+/* ---------- ENDING ---------- */
+.ending-stats{display:flex; gap:20px; flex-wrap:wrap; justify-content:center; margin:36px 0;}
+.stat-card{
+  background:rgba(20,14,9,.6); border:1px solid rgba(233,204,132,.4); border-radius:16px; padding:22px 34px; min-width:150px;
+  text-align:center; backdrop-filter:blur(6px);
+}
+.stat-card .num{font-family:var(--serif-en); font-size:36px; color:var(--gold-light); display:block;}
+.stat-card .lbl{font-size:12px; letter-spacing:2px; text-transform:uppercase; color:rgba(244,233,212,.7); margin-top:6px;}
+
+footer.credit{position:fixed; bottom:6px; inset-inline-end:16px; font-size:10px; color:rgba(244,233,212,.35); z-index:5;}
+
+/* ---------- PRINT MEDIA ---------- */
+@media print{
+  body *{visibility:hidden !important;}
+  #print-area, #print-area *{visibility:visible !important;}
+  #print-area{position:absolute; inset:0; background:#fff; color:#000; padding:20px;}
+  .no-print{display:none !important;}
+}
+
+@media (max-width:640px){
+  .compare-row{gap:26px;}
+  .compare-word{font-size:46px;}
+  .lock-panel{padding:26px 18px;}
+  .dial{width:52px;}
+  .dial .digit{font-size:26px;}
+}
+</style>
+</head>
+<body class="lang-ar">
+<div class="flash" id="flash"></div>
+<div id="app"></div>
+<footer class="credit ar-only">صندوق مريم — حكاية تفاعلية من التراث الأحسائي</footer>
+<footer class="credit en-only">Maryam's Box — An Interactive Al-Ahsa Heritage Tale</footer>
+
+<script>
+/* ============================= DATA ============================= */
+const IMG = p => `assets/${p}`;
+
+const T = { // UI strings
+  ar:{
+    langName:'العربية', enterHint:'اختر اللغة للمتابعة',
+    start:'ابدأ الحكاية', title:'صندوق مريم', subtitle:'حكاية من قلب الأحساء',
+    next:'التالي', continueBtn:'متابعة', story:'حكاية', playVoice:'استمع',
+    hint:'تلميح', submit:'تأكيد الرمز', tryAgain:'حاول رمزاً آخر يا مريم…',
+    correct:'انفتح القفل! 🎉', addFlour:'صبّي', addGhee:'أضيفي السمن', addSugar:'أضيفي السكر', addSaffron:'أضيفي الزعفران',
+    bakeIt:'اخبزي الملتوت', doneActivity:'أحسنتِ! +نقاط', takePhoto:'التقطي الصورة',
+    revealAnswer:'اكتشف الإجابة', printPage:'طباعة', finish:'الخاتمة', restart:'ابدأ من جديد',
+    timeLabel:'الرصيد الزمني', scoreLabel:'النقاط', totalTime:'الوقت الإجمالي', finalScore:'مجموع النقاط',
+    remaining:'الرصيد المتبقي'
+  },
+  en:{
+    langName:'English', enterHint:'Choose a language to continue',
+    start:'Begin the Tale', title:"Maryam's Box", subtitle:'A story from the heart of Al-Ahsa',
+    next:'Next', continueBtn:'Continue', story:'Story', playVoice:'Listen',
+    hint:'Hint', submit:'Unlock', tryAgain:'Try another code, Maryam…',
+    correct:'The box unlocks! 🎉', addFlour:'Pour', addGhee:'Add ghee', addSugar:'Add sugar', addSaffron:'Add saffron',
+    bakeIt:'Bake the Maltoot', doneActivity:'Well done! +points', takePhoto:'Take the photo',
+    revealAnswer:'Reveal the answer', printPage:'Print', finish:'The End', restart:'Start over',
+    timeLabel:'Time balance', scoreLabel:'Score', totalTime:'Total time', finalScore:'Final score',
+    remaining:'Remaining balance'
+  }
+};
+
+// story scenes (linear narrative beats)
+const STORY = [
+ {id:'intro', img:IMG('IMG_9723.jpeg'), video:true,
+   ar:{title:'مريم', cap:'في بيت طيني عتيق بقلب الأحساء، تحمل مريم صندوقاً خشبياً مطعّماً بالنحاس.',
+       story:'"هذا صندوق جدّتي،" تقول مريم بابتسامة هادئة، "بداخله ذهبٌ ورثته، لكن قفله يحتاج رمزاً لم يخبرني به أحد. الليلة سأبحث في كل ركن من هذا البيت عساني أجد الإجابة."'},
+   en:{title:'Maryam', cap:'In an old clay house at the heart of Al-Ahsa, Maryam holds a wooden chest inlaid with brass.',
+       story:'"This is my grandmother’s chest," Maryam says softly. "Inside is gold I inherited, but the lock needs a code no one has told me. Tonight, I will search every corner of this house for the answer."'}},
+ {id:'boys', img:IMG('IMG_9735.jpeg'),
+   ar:{title:'الجرة تهتز', cap:'وابناها التوأم يركضان مرحين عبر الردهة.',
+       story:'ركض التوأم بين الغرف يلعبان، فاصطدما بالرف الخشبي دون قصد. اهتزت الجرة الفخارية القديمة قليلاً، ولم تنتبه مريم وهي منشغلة بعدّ عملاتها الذهبية القديمة، غير مدركة أن شيئاً تغيّر في ذلك الركن الهادئ.'},
+   en:{title:'The Jar Trembles', cap:'Her twin sons dash mischievously through the hall.',
+       story:'The twins ran between the rooms at play and bumped the wooden shelf by accident. The old clay jar wobbled ever so slightly — but Maryam, busy counting her old gold coins, did not notice that something had shifted in that quiet corner.'}},
+ {id:'jarshake', img:IMG('IMG_9741.jpeg'),
+   ar:{title:'ساعة لاحقاً', cap:'تعود مريم لتُخرج الذهب من الصندوق.',
+       story:'بعد ساعة، مدّت مريم يدها لتُخرج الحلي الذهبية من صندوقها كعادتها، فإذا بها تلاحظ للمرة الأولى قفلاً بأربع خانات لم تنتبه له من قبل. توقفت في مكانها، متسائلة: من وضع هذا القفل؟ ومتى؟'},
+   en:{title:'An Hour Later', cap:'Maryam returns to take out the gold from her chest.',
+       story:'An hour later, Maryam reached to take out her gold jewelry as usual — and for the first time noticed a four-digit lock she had never seen before. She froze, wondering: who set this lock, and when?'}},
+ {id:'lockfound', img:IMG('IMG_9724.jpeg'),
+   ar:{title:'محاولات عشوائية', cap:'حاولت أرقاماً عشوائية، لكن القفل بقي مغلقاً.',
+       story:'جرّبت مريم أرقاماً بلا ترتيب — تاريخ اليوم، عمرها، رقم المنزل — لكن القفل النحاسي بقي صامداً. أدركت أن عليها أن تسأل أهل البيت واحداً تلو الآخر، لعلّ أحدهم يذكر شيئاً.'},
+   en:{title:'Random Guesses', cap:'She tried random numbers, but the lock stayed shut.',
+       story:'Maryam tried number after number — today’s date, her age, the house number — but the brass lock held firm. She realized she would have to ask everyone in the house, one by one, hoping someone remembered something.'}},
+ {id:'husband', img:IMG('IMG_9738.jpeg'),
+   ar:{title:'سؤال الزوج', cap:'سألت زوجها إن كان يعرف الرمز.',
+       story:'وقفت مريم أمام زوجها تشرح له حيرتها. هزّ رأسه نافياً معرفته بالرمز — فهذا الصندوق كان من نصيب مريم وحدها، توارثته عن جدّتها. "لعلّ أحداً في البيت يذكر شيئاً،" قال لها، "اسأليهم."'},
+   en:{title:'Asking Her Husband', cap:'She asked her husband if he knew the code.',
+       story:'Maryam stood before her husband explaining her confusion. He shook his head — this chest had come to Maryam alone, inherited from her grandmother. "Maybe someone else in the house remembers," he said. "Go and ask."'}},
+ {id:'memory', img:IMG('IMG_9729.jpeg'),
+   ar:{title:'خيط يُنسج', cap:'وبينما تسترجع مريم يوم بحثها الطويل، يلمع في ذهنها تفصيل غريب.',
+       story:'تسترجع مريم في ذاكرتها كل مكان بحثت فيه: عند الجدّة، وفي المطبخ، وفي غرفة التوأم. في كل مكان… كانت هناك جرّة فخارية. وفجأة، يلمع في ذهنها خيط رفيع: ماذا لو كان لكل جرّة رقمٌ يخصّها؟'},
+   en:{title:'A Thread Forms', cap:'As Maryam retraces her long day of searching, a strange detail flickers in her mind.',
+       story:'Maryam retraces every place she searched: her grandmother’s corner, the kitchen, the twins’ room. In every place… there was a clay jar. Suddenly a thin thread of thought sparks in her mind: what if each jar carried a number of its own?'}},
+ {id:'jewelryreveal', img:IMG('IMG_9730.jpeg'), info:true,
+   ar:{title:'ذهب الأحساء', cap:'ينفتح الصندوق أخيراً، كاشفاً عن حلي ورثتها مريم جيلاً بعد جيل.',
+       story:'من أشهر الحلي الأحسائية التقليدية: "المرتعشة" وهي عقد يتدلى منه صفوف من القطع الذهبية الدقيقة، و"الشوكة" وهي دبوس كبير يُثبَّت به الثوب، و"الحيول" وهي أساور ثقيلة تُصنع يدوياً وتُورَّث بين النساء جيلاً بعد جيل.'},
+   en:{title:'The Gold of Al-Ahsa', cap:'At last the chest opens, revealing jewelry passed down through generations.',
+       story:'Among the best-known traditional Al-Ahsa jewelry pieces: the "Murtaisha", a necklace hung with delicate rows of gold pieces; the "Shawka", a large pin used to fasten the thobe; and the "Hiyool", heavy handmade bracelets passed from woman to woman across generations.'}},
+ {id:'dressed', img:IMG('IMG_9733.jpeg'),
+   ar:{title:'ثوب العيد', cap:'ترتدي مريم حليّها وثوبها الأخضر المطرّز استعداداً للعيد.',
+       story:'وبقلبٍ يفيض فرحاً، ارتدت مريم ثوب العيد الأخضر المطرّز بخيوط الذهب، وزيّنت نفسها بالحلي التي طال انتظارها. شعرت أن كل قطعة منها تحمل حكاية جدّة، وأمّ، وامرأة أحسائية قبلها.'},
+   en:{title:'Eid Attire', cap:'Maryam wears her jewelry with her embroidered green thobe, ready for Eid.',
+       story:'With a heart full of joy, Maryam put on her green Eid thobe embroidered with golden thread, adorning herself with the jewelry she had long awaited. Every piece, she felt, carried the story of a grandmother, a mother, and an Al-Ahsa woman before her.'}}
+];
+
+// activity scenes (mini interactions)
+const ACTIVITIES = {
+  garland: {img:IMG('IMG_9739.jpeg'),
+    ar:{title:'أطواق المشموم', cap:'الجدة تحرّك مروحتها اليدوية بينما تجهّز الحفيدات الأطواق.',
+        story:'وجدت مريم جدّتها جالسة تحرّك مروحتها المصنوعة من سعف النخيل، وبقربها جرّة فخارية تطل منها أغصان المشموم. سألتها عن الرمز، فهزّت الجدّة رأسها: "لا أذكر رقماً يا ابنتي، لكن تعالي واشدّي معنا الأطواق."',
+        instructions:'اجمعي ٨ أغصان من الريحان لتكوين طوق الزينة',
+        done:'طوق رائع! أضفتِ ريحانةً حساويةً أصيلة إلى تجربتك.'},
+    en:{title:'Basil Garlands', cap:'Grandma waves her handwoven fan as the granddaughters prepare garlands.',
+        story:'Maryam found her grandmother waving her palm-leaf fan, a clay jar beside her with basil sprigs peeking out. She asked about the code, but Grandma shook her head: "I don’t recall a number, dear — come, weave garlands with us instead."',
+        instructions:'Gather 8 basil sprigs to weave the decorative garland',
+        done:'A lovely garland! You have added an authentic Al-Ahsa touch to your journey.'}},
+  kitchen: {img:IMG('IMG_9737.jpeg'),
+    ar:{title:'ملتوت العيد', cap:'الأم وزوجة العم تحضّران بسكوت الملتوت الحساوي الشهير.',
+        story:'في المطبخ، وجدت مريم أمها تعجن العجين وزوجة عمها تشكّل البسكوت. طلبت منها أمها أن تصبّ ٩ كيلات من الدقيق المحفوظ في الجرة، ثم تضيف السمن والسكر والزعفران. سألتهما عن الرمز، لكنهما لم تعرفا شيئاً عنه.',
+        instructions:'اسكبي ٩ كيلات دقيق ثم أضيفي بقية المكوّنات',
+        done:'رائحة الزعفران تملأ المكان! أتممتِ وصفة الملتوت الحساوي.'},
+    en:{title:'Eid Maltoot', cap:'Mother and aunt prepare the famous Al-Ahsa Maltoot biscuits.',
+        story:'In the kitchen, Maryam found her mother kneading dough while her aunt shaped biscuits. Her mother asked her to pour 9 measures of flour from the jar, then add ghee, sugar and saffron. She asked them about the code, but neither knew a thing about it.',
+        instructions:'Pour 9 measures of flour, then add the remaining ingredients',
+        done:'The scent of saffron fills the air! You’ve completed the Maltoot recipe.'}},
+  pottery: {img:IMG('IMG_9726.jpeg'),
+    ar:{title:'نقش الفخار', cap:'في غرفة التوأم النائمين، تلاحظ مريم جرّة تحمل نقشاً جصياً مميزاً.',
+        story:'عادت مريم إلى غرفة ابنيها النائمين بسلام، فلمحت جرّة فخارية فارغة تختلف عن سائر الجرار بنقشها الجصي الأحسائي الفريد. أرادت أن تتخيل كيف صُنعت ونُقشت تلك الزخارف يداً بيد.',
+        instructions:'اختاري نقشاً جصياً أحسائياً لتزيني به الجرّة',
+        done:'نقش جميل! زخارف الجص الأحسائي تزيّن الجرّة الآن.'},
+    en:{title:'Pottery Engraving', cap:'In the twins’ room, Maryam notices a jar with a distinctive plaster carving.',
+        story:'Maryam returned to her sleeping sons’ room and noticed an empty clay jar, different from the rest, bearing a unique Al-Ahsa plaster motif. She imagined how such patterns were carved by hand, generation after generation.',
+        instructions:'Choose an Al-Ahsa plaster motif to decorate the jar',
+        done:'Beautiful carving! Al-Ahsa plaster motifs now adorn the jar.'}}
+};
+
+const PATTERNS = [
+  `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#AC5C33"/><g stroke="#F4E9D4" stroke-width="2" fill="none"><rect x="10" y="10" width="40" height="40"/><rect x="18" y="18" width="24" height="24"/></g></svg>`,
+  `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#AC5C33"/><g stroke="#F4E9D4" stroke-width="2" fill="none"><circle cx="30" cy="30" r="18"/><circle cx="30" cy="30" r="9"/></g></svg>`,
+  `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#AC5C33"/><g stroke="#F4E9D4" stroke-width="2" fill="none"><path d="M10 30 L30 10 L50 30 L30 50 Z"/></g></svg>`,
+  `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#AC5C33"/><g stroke="#F4E9D4" stroke-width="2" fill="none"><path d="M10 10 L50 50 M50 10 L10 50"/><circle cx="30" cy="30" r="14"/></g></svg>`
+];
+
+const PENS = [
+  {lang:'en-US', label:'English', word:'Maryam', color:'#C89B3C'},
+  {lang:'fr-FR', label:'Français', word:'Marie', color:'#8AA0C4'},
+  {lang:'es-ES', label:'Español', word:'María', color:'#C46A5C'},
+  {lang:'tr-TR', label:'Türkçe', word:'Meryem', color:'#6EA37A'},
+  {lang:'ur-PK', label:'اردو', word:'مریم', color:'#B08AC4'},
+  {lang:'fa-IR', label:'فارسی', word:'مریم', color:'#C4A15C'}
+];
+
+/* ============================= STATE ============================= */
+const state = {
+  lang:'ar',
+  step:0, // index within FLOW
+  score:0,
+  timeBalance:40,
+  startedAt:null,
+  hintsUsed:0,
+  garlandCount:0,
+  flourCount:0,
+  flourSteps:{ghee:false,sugar:false,saffron:false},
+  patternChosen:-1,
+  code:['','','',''],
+};
+
+// FLOW: ordered list of scene keys the player walks through, single path.
+const FLOW = [
+  'start',
+  'story:intro',
+  'story:boys',
+  'story:jarshake',
+  'story:lockfound',
+  'story:husband',
+  'activity:garland',
+  'activity:kitchen',
+  'activity:pottery',
+  'story:memory',
+  'lock',
+  'story:jewelryreveal',
+  'story:dressed',
+  'family',
+  'languages',
+  'compare',
+  'challenge',
+  'printable',
+  'ending'
+];
+
+function storyById(id){ return STORY.find(s=>s.id===id); }
+
+/* ============================= UTIL ============================= */
+function tt(key){ return T[state.lang][key]; }
+function fmtTime(sec){
+  sec = Math.max(0, Math.round(sec));
+  const m = Math.floor(sec/60), s = sec%60;
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+function addBonus(t,p){
+  state.timeBalance += t; state.score += p;
+  refreshHUD();
+}
+function refreshHUD(){
+  const hud = document.getElementById('hud');
+  if(!hud) return;
+  hud.innerHTML = `
+    <div class="hud-chip">⏳ ${tt('timeLabel')}: ${fmtTime(state.timeBalance)}</div>
+    <div class="hud-chip">⭐ ${tt('scoreLabel')}: ${state.score}</div>
+  `;
+}
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = state.lang==='ar' ? 'ar-SA' : 'en-US';
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+function speakLang(text, lang){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+function flashScreen(){
+  const f = document.getElementById('flash');
+  f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+
+/* ============================= RENDER SHELL ============================= */
+function topbarHTML(showStoryIcon, storyText){
+  return `
+  <div class="topbar no-print">
+    <div class="brand serif">✦ <span class="ar-only">صندوق مريم</span><span class="en-only">Maryam's Box</span></div>
+    <div class="topbar-actions">
+      ${showStoryIcon ? `
+      <button class="icon-btn" id="btn-story" title="${tt('story')}">${iconBook()}</button>
+      <button class="icon-btn" id="btn-voice" title="${tt('playVoice')}">${iconSound()}</button>` : ``}
+      <button class="icon-btn" id="btn-lang" title="lang">${iconGlobe()}</button>
+    </div>
+  </div>`;
+}
+function iconBook(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5c2-1 5-1 7 0v14c-2-1-5-1-7 0V5Z"/><path d="M20 5c-2-1-5-1-7 0v14c2-1 5-1 7 0V5Z"/></svg>`;}
+function iconSound(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a9 9 0 0 1 0 12"/></svg>`;}
+function iconGlobe(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>`;}
+
+function drawerHTML(storyText){
+  return `<div class="drawer" id="drawer"><p>${storyText}</p></div>`;
+}
+
+function progressHTML(){
+  const total = FLOW.length;
+  let dots = '';
+  for(let i=0;i<total;i++){
+    let cls = 'progress-dot';
+    if(i < state.step) cls += ' done';
+    if(i === state.step) cls += ' now';
+    dots += `<div class="${cls}"></div>`;
+  }
+  return `<div class="progress-track no-print">${dots}</div>`;
+}
+
+function bindTopbarEvents(storyTextRaw){
+  const langBtn = document.getElementById('btn-lang');
+  if(langBtn) langBtn.onclick = toggleLang;
+  const storyBtn = document.getElementById('btn-story');
+  const drawer = document.getElementById('drawer');
+  if(storyBtn && drawer){
+    storyBtn.onclick = ()=> drawer.classList.toggle('open');
+  }
+  const voiceBtn = document.getElementById('btn-voice');
+  if(voiceBtn) voiceBtn.onclick = ()=> speak(storyTextRaw);
+}
+
+function toggleLang(){
+  state.lang = state.lang === 'ar' ? 'en' : 'ar';
+  document.body.classList.toggle('lang-ar', state.lang==='ar');
+  document.body.classList.toggle('lang-en', state.lang==='en');
+  document.documentElement.setAttribute('lang', state.lang);
+  document.documentElement.setAttribute('dir', state.lang==='ar' ? 'rtl':'ltr');
+  render();
+}
+
+/* ============================= SCENE RENDERERS ============================= */
+const app = document.getElementById('app');
+
+function render(){
+  const key = FLOW[state.step];
+  if(key === 'start') return renderStart();
+  if(key === 'lock') return renderLock();
+  if(key === 'family') return renderFamily();
+  if(key === 'languages') return renderLanguages();
+  if(key === 'compare') return renderCompare();
+  if(key === 'challenge') return renderChallenge();
+  if(key === 'printable') return renderPrintable();
+  if(key === 'ending') return renderEnding();
+  if(key.startsWith('story:')) return renderStory(storyById(key.split(':')[1]));
+  if(key.startsWith('activity:')) return renderActivity(key.split(':')[1]);
+}
+
+function goNext(){
+  if(state.step < FLOW.length-1){ state.step++; render(); window.scrollTo(0,0); }
+}
+
+/* ---- START ---- */
+function renderStart(){
+  app.innerHTML = `
+  <div class="screen active" id="screen-start">
+    <div class="hero" style="background-image:url('${IMG('IMG_9722.jpeg')}')">
+      <div class="start-center">
+        <div class="start-sub">${state.lang==='ar' ? 'قصة تفاعلية من الأحساء':'AN INTERACTIVE AL-AHSA TALE'}</div>
+        <div class="start-title serif">${tt('title')}</div>
+        <div class="start-sub" style="margin-top:10px; margin-bottom:36px;">${tt('subtitle')}</div>
+        <div class="lang-picker">
+          <div class="lang-pill ${state.lang==='ar'?'active':''}" data-l="ar">العربية</div>
+          <div class="lang-pill ${state.lang==='en'?'active':''}" data-l="en">English</div>
+        </div>
+        <div class="start-enter show" id="enterWrap">
+          <button class="btn btn-primary" id="btn-begin">${tt('start')}</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  app.querySelectorAll('.lang-pill').forEach(el=>{
+    el.onclick = ()=>{
+      state.lang = el.dataset.l;
+      document.body.classList.toggle('lang-ar', state.lang==='ar');
+      document.body.classList.toggle('lang-en', state.lang==='en');
+      document.documentElement.setAttribute('lang', state.lang);
+      document.documentElement.setAttribute('dir', state.lang==='ar' ? 'rtl':'ltr');
+      renderStart();
+    };
+  });
+  document.getElementById('btn-begin').onclick = ()=>{
+    state.startedAt = Date.now();
+    goNext();
+  };
+}
+
+/* ---- STORY SCENES ---- */
+function renderStory(scene){
+  const L = scene[state.lang];
+  app.innerHTML = `
+    ${topbarHTML(true)}
+    <div id="hud" class="hud"></div>
+    ${progressHTML()}
+    <div class="screen active">
+      <div class="hero" style="background-image:url('${scene.img}')">
+        ${drawerHTML(L.story)}
+        <div class="hero-inner">
+          <div class="eyebrow">${scene.video ? (state.lang==='ar'?'مريم تتحدث':'Maryam speaks') : (state.lang==='ar'?'من الحكاية':'From the tale')}</div>
+          <div class="scene-title serif">${L.title}</div>
+          <div class="scene-caption">${L.cap}</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-next">${tt('next')} ${state.lang==='ar'?'←':'→'}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  refreshHUD();
+  bindTopbarEvents(L.story);
+  document.getElementById('btn-next').onclick = ()=>{
+    addBonus(15, 10);
+    goNext();
+  };
+}
+
+/* ---- ACTIVITY SCENES ---- */
+function renderActivity(key){
+  const a = ACTIVITIES[key];
+  const L = a[state.lang];
+  let bodyHTML = '';
+
+  if(key==='garland'){
+    let sprigs = '';
+    for(let i=0;i<8;i++){
+      sprigs += `<div class="sprig ${i<state.garlandCount?'used':''}" data-i="${i}">🌿</div>`;
+    }
+    bodyHTML = `
+      <p>${L.instructions}</p>
+      <div class="sprig-row">${sprigs}</div>
+      <div class="counter-badge">${state.garlandCount}/8</div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-primary" id="btn-activity-done" ${state.garlandCount<8?'disabled':''}>${tt('continueBtn')}</button>
+      </div>`;
+  }
+  if(key==='kitchen'){
+    bodyHTML = `
+      <p>${L.instructions}</p>
+      <div class="sprig-row">
+        <div class="sprig" id="flour-jar" style="background:radial-gradient(circle at 35% 30%, #d8b06a, #AC5C33);">🏺</div>
+        <div class="counter-badge">${state.flourCount}/9</div>
+      </div>
+      <div class="step-row">
+        <div class="step-chip ${state.flourSteps.ghee?'done':''}" data-s="ghee">${tt('addGhee')}</div>
+        <div class="step-chip ${state.flourSteps.sugar?'done':''}" data-s="sugar">${tt('addSugar')}</div>
+        <div class="step-chip ${state.flourSteps.saffron?'done':''}" data-s="saffron">${tt('addSaffron')}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-activity-done" ${(state.flourCount<9 || !state.flourSteps.ghee || !state.flourSteps.sugar || !state.flourSteps.saffron)?'disabled':''}>${tt('bakeIt')}</button>
+      </div>`;
+  }
+  if(key==='pottery'){
+    let sw = '';
+    PATTERNS.forEach((p,i)=>{
+      sw += `<div class="pattern-swatch ${state.patternChosen===i?'selected':''}" data-i="${i}">${p}</div>`;
+    });
+    bodyHTML = `
+      <p>${L.instructions}</p>
+      <div class="pattern-row">${sw}</div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-primary" id="btn-activity-done" ${state.patternChosen<0?'disabled':''}>${tt('continueBtn')}</button>
+      </div>`;
+  }
+
+  app.innerHTML = `
+    ${topbarHTML(true)}
+    <div id="hud" class="hud"></div>
+    ${progressHTML()}
+    <div class="screen active">
+      <div class="hero" style="background-image:url('${a.img}')">
+        ${drawerHTML(L.story)}
+        <div class="hero-inner" style="display:flex; gap:40px; align-items:flex-end; flex-wrap:wrap;">
+          <div style="flex:1; min-width:260px;">
+            <div class="eyebrow">${state.lang==='ar'?'تجربة تراثية':'Heritage activity'}</div>
+            <div class="scene-title serif">${L.title}</div>
+            <div class="scene-caption">${L.cap}</div>
+          </div>
+          <div class="activity-card">
+            <h3>${L.title}</h3>
+            ${bodyHTML}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  refreshHUD();
+  bindTopbarEvents(L.story);
+
+  if(key==='garland'){
+    app.querySelectorAll('.sprig').forEach(el=>{
+      el.onclick = ()=>{
+        const i = +el.dataset.i;
+        if(i===state.garlandCount){ state.garlandCount++; renderActivity(key); }
+      };
+    });
+  }
+  if(key==='kitchen'){
+    const jar = document.getElementById('flour-jar');
+    if(jar) jar.onclick = ()=>{ if(state.flourCount<9){ state.flourCount++; renderActivity(key);} };
+    app.querySelectorAll('.step-chip').forEach(el=>{
+      el.onclick = ()=>{ state.flourSteps[el.dataset.s] = true; renderActivity(key); };
+    });
+  }
+  if(key==='pottery'){
+    app.querySelectorAll('.pattern-swatch').forEach(el=>{
+      el.onclick = ()=>{ state.patternChosen = +el.dataset.i; renderActivity(key); };
+    });
+  }
+  const doneBtn = document.getElementById('btn-activity-done');
+  if(doneBtn){
+    doneBtn.onclick = ()=>{
+      addBonus(40, 50);
+      goNext();
+    };
+  }
+}
+
+/* ---- LOCK PUZZLE ---- */
+function renderLock(){
+  const ar = state.lang==='ar';
+  const hints = [
+    ar? 'كل جرّة بيت شهدتها اليوم ارتبطت برقم واحد لا يتكرر… فكّري في السياق الزمني.' : 'Every jar you saw today ties to one non-repeating digit… think of a timeline.',
+    ar? 'الرمز مكوّن من أربعة أرقام، ويبدأ بـ ١٩ — كأنه عام مضى.' : 'The code has four digits and starts with 19 — like a year gone by.',
+    ar? 'إنه عام ميلاد ولديك التوأم.' : "It is the birth year of your twin sons."
+  ];
+  app.innerHTML = `
+    ${topbarHTML(false)}
+    <div id="hud" class="hud"></div>
+    ${progressHTML()}
+    <div class="screen active">
+      <div class="hero" style="background-image:url('${IMG('IMG_9732.jpeg')}'); animation:none;">
+        <div class="lock-wrap">
+          <div class="lock-panel">
+            <h2 class="serif">${ar?'قفل صندوق مريم':"Maryam's Lock"}</h2>
+            <p>${ar? 'أربعة أرقام تختبئ بين ذكرياتك اليوم. أدخلي الرمز الصحيح لفتح الصندوق.' : 'Four digits hide among today’s memories. Enter the correct code to open the chest.'}</p>
+            <div class="dial-row" id="dialRow"></div>
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn btn-primary" id="btn-submit-code">${tt('submit')}</button>
+              <button class="btn btn-ghost" id="btn-hint">${tt('hint')} (${state.hintsUsed}/3)</button>
+            </div>
+            <div class="feedback" id="lockFeedback"></div>
+            <div class="hint-list" id="hintList"></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  refreshHUD();
+  bindTopbarEvents('');
+  renderDials();
+
+  document.getElementById('btn-submit-code').onclick = ()=>{
+    const code = state.code.join('');
+    const fb = document.getElementById('lockFeedback');
+    if(code === '1985'){
+      fb.className='feedback ok'; fb.textContent = tt('correct');
+      addBonus(0, Math.round(state.timeBalance*1.2)+50);
+      setTimeout(goNext, 900);
+    } else {
+      fb.className='feedback err'; fb.textContent = tt('tryAgain');
+      state.timeBalance = Math.max(0, state.timeBalance-5);
+      refreshHUD();
+      document.querySelectorAll('.dial').forEach(d=>{ d.classList.add('shake'); setTimeout(()=>d.classList.remove('shake'),400); });
+    }
+  };
+  document.getElementById('btn-hint').onclick = ()=>{
+    if(state.hintsUsed>=3) return;
+    state.timeBalance = Math.round(state.timeBalance*0.5);
+    state.hintsUsed++;
+    refreshHUD();
+    const hl = document.getElementById('hintList');
+    hl.innerHTML += `<div>💡 ${hints[state.hintsUsed-1]}</div>`;
+    document.getElementById('btn-hint').textContent = `${tt('hint')} (${state.hintsUsed}/3)`;
+    if(state.hintsUsed>=3) document.getElementById('btn-hint').disabled = true;
+  };
+}
+function renderDials(){
+  const row = document.getElementById('dialRow');
+  row.innerHTML = state.code.map((d,i)=>`
+    <div class="dial">
+      <button data-i="${i}" data-d="up">▲</button>
+      <div class="digit">${d===''?'0':d}</div>
+      <button data-i="${i}" data-d="down">▼</button>
+    </div>`).join('');
+  row.querySelectorAll('button').forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = +btn.dataset.i;
+      let v = state.code[i]===''? 0 : +state.code[i];
+      v = btn.dataset.d==='up' ? (v+1)%10 : (v+9)%10;
+      state.code[i] = String(v);
+      renderDials();
+    };
+  });
+}
+
+/* ---- FAMILY / PHOTO ---- */
+function renderFamily(){
+  const ar = state.lang==='ar';
+  app.innerHTML = `
+    ${topbarHTML(true)}
+    <div id="hud" class="hud"></div>
+    ${progressHTML()}
+    <div class="screen active">
+      <div class="hero" style="background-image:url('${IMG('IMG_9734.jpeg')}')">
+        ${drawerHTML(ar? 'اجتمعت العائلة كلها: الجد والعم والزوج، والأم والجدة، والأبناء والأحفاد، ليحتفلوا معاً بعيدٍ سعيد، وليُخلّدوا اللحظة بصورة تجمعهم.' : 'The whole family gathered — grandfather, uncle, husband, mother, grandmother, sons and grandchildren — to celebrate a joyful Eid together, and to capture the moment in a keepsake photo.')}
+        <div class="hero-inner">
+          <div class="eyebrow">${ar?'لحظة العائلة':'A family moment'}</div>
+          <div class="scene-title serif">${ar?'صورة تذكارية':'A Keepsake Photo'}</div>
+          <div class="scene-caption">${ar?'اضغطي على الزر لالتقاط الصورة التذكارية مع العائلة.':'Press the button to take the family keepsake photo.'}</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-photo">📸 ${tt('takePhoto')}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  refreshHUD();
+  bindTopbarEvents('');
+  document.getElementById('btn-photo').onclick = ()=>{
+    flashScreen();
+    addBonus(20, 30);
+    setTimeout(goNext, 650);
+  };
+}
+
+/* ---- LANGUAGES / PENS ---- */
+function renderLanguages(){
+  const ar = state.lang==='ar';
+  app.innerHTML = `
+    ${topbarHTML(false)}
+    <div id="hud" class="hud"></div>
+    ${progressHTML()}
+    <div class="screen active">
+      <div class="plain-bg">
+        <div class="eyebrow">${ar?'اسمٌ يعبر اللغات':'A name across languages'}</div>
+        <div class="scene-title serif" style="margin-bottom:30px;">${ar?'كيف يُنطق اسم مريم حول العالم؟':'How is Maryam spoken around the world?'}</div>
+        <div class="morph-name serif" id="morphName">مريم</div>
+        <div class="morph-lang-label" id="morphLabel">${ar?'العربية':'Arabic'}</div>
+        <div class="pens" id="pensRow"></div>
+        <div class="btn-row" style="margin-top:40px;">
+          <button class="btn btn-primary" id="btn-lang-next">${tt('next')}</button>
+        </div>
+      </div>
+    </div>`;
+  refreshHUD();
+  bindTopbarEvents('');
+  const pensRow = document.getElementById('pensRow');
+  pensRow.innerHTML = PENS.map((p,i)=>`
+    <div class="pen" data-i="${i}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="${p.color}" stroke-width="1.6"><path d="M4 20l3-1 11-11-2-2L5 17l-1 3Z"/><path d="M15 6l3 3"/></svg>
+      <span>${p.label}</span>
+    </div>`).join('');
+  pensRow.querySelectorAll('.pen').forEach(el=>{
+    el.onclick = ()=>{
+      const p = PENS[+el.dataset.i];
+      document.getElementById('morphName').textContent = p.word;
+      document.getElementById('morphName').style.direction = /[a-zA-Z]/.test(p.word) ? 'ltr':'rtl';
+      document.getElementById('morphLabel').textContent = p.label;
+      pensRow.querySelectorAll('.pen').forEach(x=>x.classList.remove('active'));
+      el.classList.add('active');
+      speakLang(p.word, p.lang);
+    };
+  });
+  document.getElementById('btn-lang-next').onclick = ()=>{ addBonus(15,15); goNext(); };
+}
+
+/* ---- COMPARE AR/EN ---- */
+function renderCompare(){
+  const ar = state.lang==='ar';
+  app.innerHTML = `
+    ${topbarHTML(false)}
+    <div id="hud" class="hud"></div>
+    ${progressHTML()}
+    <div class="screen active">
+      <div class="plain-bg">
+        <div class="eyebrow">${ar?'مقارنة الكتابة':'Writing comparison'}</div>
+        <div class="scene-title serif">${ar?'مريم أم Maryam؟':'مريم or Maryam?'}</div>
+        <div class="scene-caption">${ar?'جرّبي كتابة الاسم باللغتين ولاحظي الفرق بين الاتجاهين.':'Try writing the name in both languages and notice the difference in direction.'}</div>
+        <div class="compare-row">
+          <div class="compare-col ar">
+            <div class="compare-word">مريم</div>
+            <div class="compare-note">${ar?'تُكتب من اليمين إلى اليسار، بأربعة حروف متصلة.':'Written right-to-left, with four connected letters.'}</div>
+          </div>
+          <div class="compare-arrow">⇄</div>
+          <div class="compare-col en">
+            <div class="compare-word">Maryam</div>
+            <div class="compare-note">${ar?'تُكتب من اليسار إلى اليمين، بستة أحرف منفصلة.':'Written left-to-right, with six separate letters.'}</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:20px;">
+          <button class="btn btn-primary" id="btn-compare-next">${tt('next')}</button>
+        </div>
+      </div>
+    </div>`;
+  refreshHUD();
+  bindTopbarEvents('');
+  document.getElementById('btn-compare-next').onclick = ()=>{ addBonus(10,10); goNext(); };
+}
+
+/* ---- CHALLENGE ---- */
+function renderChallenge(){
+  const ar = state.lang==='ar';
+  app.innerHTML = `
+    ${topbarHTML(false)}
+    <div id="hud" class="hud"></div>
+    ${progressHTML()}
+    <div class="screen active">
+      <div class="plain-bg">
+        <div class="eyebrow">${ar?'سؤال تحدٍّ':'Challenge question'}</div>
+        <div class="scene-title serif">${ar?'هل خمّنتِ الشخصية العظيمة التي سُمّيت مريم على اسمها؟':'Have you guessed the great figure Maryam was named after?'}</div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-reveal">${tt('revealAnswer')}</button>
+        </div>
+        <div class="reveal-card" id="revealCard">
+          <h4 class="serif">${ar?'مريم عليها السلام':'Maryam (Mary), peace be upon her'}</h4>
+          <p>${ar?'اسم مريم من أكثر الأسماء تكريماً، وله سورة كاملة في القرآن الكريم باسم "سورة مريم"، وهي والدة النبي عيسى عليه السلام. لهذا يحمل الاسم معنى الطهر والبركة في كثير من الثقافات.':'Maryam is one of the most honored names, with an entire chapter of the Qur’an — Surah Maryam — named after her. She is the mother of the Prophet Isa (Jesus), peace be upon him. The name carries meanings of purity and blessing across many cultures.'}</p>
+        </div>
+        <div class="btn-row" style="margin-top:24px;">
+          <button class="btn btn-ghost" id="btn-challenge-next">${tt('next')}</button>
+        </div>
+      </div>
+    </div>`;
+  refreshHUD();
+  bindTopbarEvents('');
+  document.getElementById('btn-reveal').onclick = ()=>{
+    document.getElementById('revealCard').classList.add('show');
+    addBonus(20,20);
+  };
+  document.getElementById('btn-challenge-next').onclick = goNext;
+}
+
+/* ---- PRINTABLE ---- */
+function renderPrintable(){
+  const ar = state.lang==='ar';
+  const jarSVG = `<svg viewBox="0 0 120 140"><path d="M40 10h40v14c14 6 20 20 20 34v50c0 14-10 22-40 22s-40-8-40-22V58c0-14 6-28 20-34V10Z" fill="none" stroke="#241811" stroke-width="2.5"/><path d="M40 24h40" stroke="#241811" stroke-width="2.5"/></svg>`;
+  const chestSVG = `<svg viewBox="0 0 160 120"><rect x="10" y="45" width="140" height="65" rx="8" fill="none" stroke="#241811" stroke-width="2.5"/><path d="M10 45c0-25 140-25 140 0" fill="none" stroke="#241811" stroke-width="2.5"/><rect x="70" y="55" width="20" height="16" rx="3" fill="none" stroke="#241811" stroke-width="2.5"/></svg>`;
+  const flowerSVG = `<svg viewBox="0 0 120 120"><g fill="none" stroke="#241811" stroke-width="2.5"><circle cx="60" cy="60" r="12"/><circle cx="60" cy="30" r="16"/><circle cx="60" cy="90" r="16"/><circle cx="30" cy="60" r="16"/><circle cx="90" cy="60" r="16"/></g></svg>`;
+  const keySVG = `<svg viewBox="0 0 140 80"><g fill="none" stroke="#241811" stroke-width="2.5"><circle cx="30" cy="40" r="20"/><circle cx="30" cy="40" r="8"/><path d="M50 40h80M100 40v18M118 40v14"/></g></svg>`;
+
+  app.innerHTML = `
+    ${topbarHTML(false)}
+    <div id="hud" class="hud"></div>
+    ${progressHTML()}
+    <div class="screen active">
+      <div class="plain-bg" style="padding-top:110px;">
+        <div class="eyebrow">${ar?'للطباعة':'Printables'}</div>
+        <div class="scene-title serif">${ar?'دفتر التلوين وتمرين الكتابة':'Coloring Book & Writing Practice'}</div>
+        <div class="scene-caption">${ar?'اطبعي هذه الصفحات لتلوّني رسومات صندوق مريم وتتدربي على كتابة اسمها.':'Print these pages to color Maryam’s Box illustrations and practice writing her name.'}</div>
+
+        <div id="print-area">
+          <div class="print-grid">
+            <div class="print-card">
+              <h4>${ar?'تمرين الكتابة':'Name Tracing'}</h4>
+              <div class="dotted-name" style="direction:ltr; -webkit-text-stroke:1.5px #241811; color:transparent;">Maryam</div>
+              <div class="dotted-name serif" style="margin-top:10px; -webkit-text-stroke:1.5px #241811; color:transparent;">مريم</div>
+            </div>
+            <div class="print-card">${chestSVG}<h4>${ar?'لوّني الصندوق':'Color the Chest'}</h4></div>
+            <div class="print-card">${jarSVG}<h4>${ar?'لوّني الجرّة':'Color the Jar'}</h4></div>
+            <div class="print-card">${flowerSVG}<h4>${ar?'لوّني طوق المشموم':'Color the Garland'}</h4></div>
+            <div class="print-card">${keySVG}<h4>${ar?'لوّني القفل':'Color the Lock'}</h4></div>
+          </div>
+        </div>
+
+        <div class="btn-row no-print" style="margin-top:26px;">
+          <button class="btn btn-ghost" id="btn-print">🖨 ${tt('printPage')}</button>
+          <button class="btn btn-primary" id="btn-print-next">${tt('next')}</button>
+        </div>
+      </div>
+    </div>`;
+  refreshHUD();
+  bindTopbarEvents('');
+  document.getElementById('btn-print').onclick = ()=> window.print();
+  document.getElementById('btn-print-next').onclick = ()=>{ addBonus(15,20); goNext(); };
+}
+
+/* ---- ENDING ---- */
+function renderEnding(){
+  const ar = state.lang==='ar';
+  const elapsed = state.startedAt ? (Date.now()-state.startedAt)/1000 : 0;
+  app.innerHTML = `
+    ${topbarHTML(false)}
+    <div class="screen active">
+      <div class="hero" style="background-image:url('${IMG('IMG_9733.jpeg')}');">
+        <div class="hero-inner" style="width:100%; text-align:center; display:flex; flex-direction:column; align-items:center;">
+          <div class="eyebrow">${tt('finish')}</div>
+          <div class="scene-title serif">${ar?'انتهت الحكاية… حتى العام القادم':'The tale ends… until next year'}</div>
+          <div class="scene-caption" style="max-width:520px;">${ar?'شكراً لمرافقتك مريم في رحلتها عبر بيت الأحساء العريق، بحثاً عن رمز صندوقها الذهبي.':"Thank you for joining Maryam on her journey through a historic Al-Ahsa home, in search of her golden chest's code."}</div>
+          <div class="ending-stats">
+            <div class="stat-card"><span class="num">${fmtTime(elapsed)}</span><span class="lbl">${tt('totalTime')}</span></div>
+            <div class="stat-card"><span class="num">${state.score}</span><span class="lbl">${tt('finalScore')}</span></div>
+            <div class="stat-card"><span class="num">${fmtTime(state.timeBalance)}</span><span class="lbl">${tt('remaining')}</span></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-restart">${tt('restart')}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('btn-restart').onclick = ()=>{
+    Object.assign(state, {
+      step:0, score:0, timeBalance:40, startedAt:null, hintsUsed:0,
+      garlandCount:0, flourCount:0, flourSteps:{ghee:false,sugar:false,saffron:false},
+      patternChosen:-1, code:['','','','']
+    });
+    render();
+  };
+}
+
+/* ============================= INIT ============================= */
+render();
+</script>
+</body>
+</html>
